@@ -1,0 +1,23 @@
+name: Collection catalogue
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  catalogue:
+    name: Catalogue content
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: stuff-of-awe/.github/.github/actions/catalogue-content@77f151763ff9addffbe4609acfdcecc6bb717221
+        with:
+          readme: README.adoc
+          resources: |
+            https://nickel-lang.org/
+            https://github.com/nickel-lang/nickel
