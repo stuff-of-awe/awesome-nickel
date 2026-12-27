@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: MPL-2.0
 name: Collection catalogue
 on:
   pull_request:
@@ -12,12 +13,32 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: stuff-of-awe/.github/.github/actions/catalogue-content@77f151763ff9addffbe4609acfdcecc6bb717221
+      # The original catalogue action was squash-merged in stuff-of-awe/.github#27.
+      # Use its identical checker from main so the pin survives branch deletion.
+      - name: Check out the catalogue validator
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          readme: README.adoc
-          resources: |
+          repository: stuff-of-awe/.github
+          ref: 164d385fde89f2709165e5e09001b5a0037d2f26
+          path: .catalogue-tools
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.github/actions/catalogue-content/check.jl
+      - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
+        with:
+          version: '1'
+      - name: Install catalogue renderers
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends asciidoctor cmark-gfm libxml2-utils
+      - name: Check collection entries
+        run: julia --startup-file=no .catalogue-tools/.github/actions/catalogue-content/check.jl
+        env:
+          CATALOGUE_FILE: README.adoc
+          CATALOGUE_RESOURCES: |
             https://nickel-lang.org/
             https://github.com/nickel-lang/nickel
